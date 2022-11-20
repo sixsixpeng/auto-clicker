@@ -6,8 +6,8 @@
 #### 安装教程
 - 基于python3.7.9 + windows，mac可以自己研究下打包。
 
-- 打包需要安装pyinstaller和pynput
-    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"`
+- 打包需要安装pyinstaller和pynput  
+    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"`  
     `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ pyinstaller`
 
 - 打包命令
