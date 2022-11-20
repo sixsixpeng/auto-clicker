@@ -3,14 +3,16 @@
 #### 介绍
 一个类似于鼠大侠，包含录制和回放鼠标键盘动作的小工具。
 
-#### 软件架构
-
-
-
 #### 安装教程
+- 基于python3.7.9 + windows，mac可以自己研究下打包。
 
-1.  pynput 版本建议不高于1.6.8版本
-2.  windows环境安装pyinstaller和pynput即可进行打包
+- 打包需要安装pyinstaller和pynput
+    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"`
+    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ pyinstaller`
+
+- 打包命令
+    `pyinstaller -F -w --uac-admin -i m8.ico GUI_main.py keyboard_package.py mouse_package.py tool_method.py`
+
 
 #### 使用说明
 
