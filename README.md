@@ -10,7 +10,7 @@
     `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"`  
     `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ pyinstaller`
 
-- 打包命令
+- 打包命令  
     `pyinstaller -F -w --uac-admin -i m8.ico GUI_main.py keyboard_package.py mouse_package.py tool_method.py`
 
 
