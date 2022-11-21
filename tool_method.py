@@ -2,10 +2,10 @@
 # File date: Hi_2022/11/15 23:08
 # File_name: tool_method.py
 import time
+import os
 from tkinter import Label, scrolledtext, END, messagebox
 from tkinter.filedialog import askopenfilename
 from tkinter.scrolledtext import ScrolledText
-import os
 
 
 def write_to_text(open_label: Label, texts: scrolledtext):
@@ -67,10 +67,22 @@ def creat_record_file(open_label: Label):
     open_label["text"] = path  # 更新label的值
 
 
-def write_time_sleep(text: ScrolledText, sleep_time: float):
-    """
-    :param text: 需要写入的滚动文本框
-    :param sleep_time: 休眠时间
-    :return: 向滚动文本框最后写入调用time.sleep(x)方法的的字符串
-    """
-    text.insert(END, f"time.sleep({sleep_time})\n")
+def get_time():
+    """把时间戳精确到小数点后6位的浮点数，并返回"""
+    time_now = time.time()
+    time_now = round(time_now, 6)
+    return time_now
+
+
+def get_sleep_time(last_time: float):
+    """相减的精度时间返回"""
+    sleep_time = get_time() - last_time
+    sleep_time = round(sleep_time, 6)
+    return sleep_time
+
+
+if __name__ == '__main__':
+    t1 = get_time()
+    print()
+    time.sleep(t1 - get_time())
+    print(get_time())

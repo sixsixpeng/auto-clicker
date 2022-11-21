@@ -1,0 +1,8 @@
+#忽略运行生成目录
+*.pytest_cache
+*/venv
+*__pycache__
+*.pyc
+.idea
+.vscode/
+

@@ -17,8 +17,7 @@ left_bt = Button.left
 ctrl_key = Key.ctrl
 
 # 键盘按下时间
-global keyboard_press_time
-global mouse_press_time
+global last_events_time
 
 
 class RecorClicker(mouse_method, keyboard_method):
@@ -123,6 +122,10 @@ class RecorClicker(mouse_method, keyboard_method):
             print(f"{'-' * 20}1秒后开始运行监控鼠标和键盘动作{'-' * 20}")
             time.sleep(1)
 
+            # 开始记录上一次操作时间
+            global last_events_time
+            last_events_time = get_time()
+
             # 单独进程,监控鼠标
             mouse_listener_thread = Thread(target=self.mouse_listener, args=(record_scrolled_text,))
             mouse_listener_thread.setDaemon(True)
@@ -181,11 +184,11 @@ class RecorClicker(mouse_method, keyboard_method):
             if not self.record_status:
                 return False
 
-            # 插入指定休眠时间，方式移动过快闪烁
-            write_time_sleep(scrolled_text, 0.007)
-
             # 把鼠标移动事件转换成字符串插入滚动文本框
-            self.write_mouse_move(scrolled_text, x, y)
+            global last_events_time
+            self.write_mouse_move(scrolled_text, x, y, get_sleep_time(last_events_time))
+            # 记录本次操作结束时间，计算下个动作的间隔时间
+            last_events_time = get_time()
 
         def on_click(x, y, button, pressed):
             """
@@ -199,20 +202,20 @@ class RecorClicker(mouse_method, keyboard_method):
             if not self.record_status:
                 return False
 
-            global mouse_press_time
+            global last_events_time
             if pressed:
                 # 把鼠标按下转换成字符串插入滚动文本框
-                self.write_mouse_press(scrolled_text, f"{button}")
-                # 按键按下时间
-                mouse_press_time = time.time()
+                self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                # 记录本次操作结束时间，计算下个动作的间隔时间
+                last_events_time = get_time()
+                print(f"{'-' * 20}在坐标({x}, {y})按下{button}已记录{'-' * 20}")
 
             elif not pressed:
-                # 设置睡眠时间
-                write_time_sleep(scrolled_text, time.time() - mouse_press_time)
-
                 # 把鼠标松开转换成字符串插入滚动文本框
-                self.write_mouse_release(scrolled_text, f"{button}")
-                print(f"{'-' * 20}在坐标({x}, {y})点击已记录{'-' * 20}")
+                self.write_mouse_release(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                # 记录本次操作结束时间，计算下个动作的间隔时间
+                last_events_time = get_time()
+                print(f"{'-' * 20}在坐标({x}, {y})释放{button}已记录{'-' * 20}")
 
         def on_scroll(x, y, dx, dy):
             """
@@ -230,7 +233,10 @@ class RecorClicker(mouse_method, keyboard_method):
                 return False
 
             # 把鼠标滚动事件转换成字符串插入滚动文本框
-            self.write_mouse_scroll(scrolled_text, dx, dy)
+            global last_events_time
+            self.write_mouse_scroll(scrolled_text, dx, dy, get_sleep_time(last_events_time))
+            # 记录本次操作结束时间，计算下个动作的间隔时间
+            last_events_time = get_time()
 
         # 持续监控鼠标
         with pynput.mouse.Listener(on_move=on_move, on_click=on_click, on_scroll=on_scroll) as listener:
@@ -245,18 +251,18 @@ class RecorClicker(mouse_method, keyboard_method):
             :return: 按下按键时调用该方法
             """
             if not self.record_status:  # 如果录制未开启忽略所有按下
-                print(f"{'-' * 20}未开启录制不记录按键{key}{'-' * 20}")
+                print(f"{'-' * 20}未开启录制不记录按下按键{key}{'-' * 20}")
 
             elif self.record_status:  # 如果录制状态开启
                 if key == Key.f12 or key == Key.f10:  # 如果按下的是f10或f12则忽略
                     print(f"{'-' * 20}此时录制状态：{self.record_status}，按下{key}忽略不记录{'-' * 20}")
 
                 else:
-                    # 插入睡眠指定时间
-                    global keyboard_press_time
-                    keyboard_press_time = time.time()  # 更新按下时间
                     # 把键盘按下事件写入滚动文本框
-                    self.write_key_press(record_scrolledtext, f"{key}")
+                    global last_events_time
+                    self.write_key_press(record_scrolledtext, f"{key}", get_sleep_time(last_events_time))
+                    # 记录本次操作结束时间，计算下个动作的间隔时间
+                    last_events_time = get_time()
                     print(f"{'-' * 20}此时录制状态：{self.record_status}，按下：{key}{'-' * 20}")
 
         def on_release(key):
@@ -275,9 +281,6 @@ class RecorClicker(mouse_method, keyboard_method):
                     print(f"{'-' * 20}检测到释放F12,停止录制{'-' * 20}")
                     self.record_start(record_label, record_scrolledtext)
 
-                else:
-                    print(f"{'-' * 20}键盘监控,释放F12后遇到未知错误{'-' * 20}")
-
             elif key == pynput.keyboard.Key.f10:  # 释放F10时
                 if not self.play_status:  # 释放F10开始播放
                     print(f"{'-' * 20}检测到释放F10,尝试开始播放,并停止录像{'-' * 20}")
@@ -291,15 +294,13 @@ class RecorClicker(mouse_method, keyboard_method):
                     print(f"{'-' * 20}键盘监控,释放F10后遇到未知错误{'-' * 20}")
 
             elif not self.record_status:  # 如果录制状态未开启，则忽略
-                pass
-
-            else:  # 当释放其他按键时,根据录制状态确定写入
-                # 插入睡眠指定时间
-                global keyboard_press_time
-                write_time_sleep(record_scrolledtext, time.time() - keyboard_press_time)
-
+                print(f"{'-' * 20}录制已关闭，不记录释放按键{key}{'-' * 20}")
+            else:  # 当释放其他按键时,写入
                 # 把键盘释放事件写入滚动文本框
-                self.write_key_release(record_scrolledtext, f"{key}")
+                global last_events_time
+                self.write_key_release(record_scrolledtext, f"{key}", get_sleep_time(last_events_time))
+                # 记录本次操作结束时间，计算下个动作的间隔时间
+                last_events_time = get_time()
                 print(f"{'-' * 20}此时录制状态：{self.record_status}，释放：{key}{'-' * 20}")
 
         # 注册系统全局热键监控键盘,监控按下F10
