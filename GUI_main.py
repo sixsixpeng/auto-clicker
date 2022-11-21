@@ -118,9 +118,9 @@ class RecorClicker(mouse_method, keyboard_method):
             self.play_status = False
 
             # 创建录像文件
-            creat_record_file(record_label)
             print(f"{'-' * 20}1秒后开始运行监控鼠标和键盘动作{'-' * 20}")
             time.sleep(1)
+            creat_record_file(record_label)
 
             # 开始记录上一次操作时间
             global last_events_time
@@ -329,20 +329,43 @@ class RecorClicker(mouse_method, keyboard_method):
             if line == "":  # 遇到空行跳过
                 print(f"{'-' * 20}第{line_num + 1}行为空行跳过执行{'-' * 20}")
                 continue
+            else:
+                # 给每一行补上self.
+                line = f"self.{line}"
 
             # 给执行的内容添加tag标记，标红加下划线
             line_lenth = len(line)  # 执行行长度
             line_index1 = f"{line_num}.0"  # 标记tag起始位置
             line_index2 = f"{line_num}.{line_lenth}"  # 标记tag结束位置
-            play_scrolledtext.tag_add("in_progress", line_index1, line_index2)
+            play_scrolledtext.tag_add("in_progress", line_index1, line_index2)  # 设置tag
             play_scrolledtext.tag_config("in_progress", foreground="red", underline=True)
+
+            # 设置标记，当到最底部时，每次下移一行
+            play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 1}.0")  # 设置标记
+            play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
+
+            # 设置标记，当到最底部时，每次下移多行
+            # if line_num % 20 == 0:
+            #     play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 27}.0")  # 设置标记
+            #     play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
 
             # 执行
             print(f"准备执行内容:{line}")
-            eval(line)
+            try:
+                eval(line)
+            except:
+                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改，回放到第{line_num + 1}行发现错误，无法继续，已结束回放。")
+                self.play_status = False
+                print(f"回放文件内容被篡改，回放到第{line_num + 1}行发现错误，无法继续，已结束回放")
+                return
 
-            # 执行完成删除tag
-            play_scrolledtext.tag_delete("in_progress")
+            play_scrolledtext.tag_delete("in_progress")  # 执行完成删除tag
+
+            play_scrolledtext.mark_unset("in_progress_mark")  # 下移一行，删除标记
+
+            # 下移多行，删除标记方法
+            # if line_num % 20 == 0:
+            #     play_scrolledtext.mark_unset("in_progress_mark")  # 执行完成删除标记
 
         # 执行完成回放状态改回False
         print(f"{'-' * 20}执行完成{'-' * 20}\n\n")
