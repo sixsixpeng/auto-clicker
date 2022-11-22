@@ -19,13 +19,27 @@ ctrl_key = Key.ctrl
 # 键盘按下时间
 global last_events_time
 
+# 日志初始化
+g_log = log_out()
+"""
+logger.trace("'trace'级别日志,严重度值5")
+logger.debug("'debug'级别日志,严重度值10")
+logger.info("'info'级别日志,严重度值20")
+logger.success("'success'级别日志,严重度值25")
+logger.warning("'warning'级别日志,严重度值30")
+logger.error("'error'级别日志,严重度值40")
+logger.critical("'critical'级别日志,严重度值50")
+"""
+
 
 class RecorClicker(mouse_method, keyboard_method):
     def __init__(self, master):
-        super().__init__()
+        mouse_method.__init__(self)
+        keyboard_method.__init__(self)
         # 创建record目录
         if not os.path.exists("./record"):
             os.mkdir("./record")
+            g_log.success("record目录不存在已经自动创建")
 
         self.root = master
 
@@ -49,6 +63,7 @@ class RecorClicker(mouse_method, keyboard_method):
         self.root.protocol('WM_DELETE_WINDOW', self.root_close)
 
         # 主循环
+        g_log.success("开启主循环")
         self.root.mainloop()
 
     def gui_layout(self):
@@ -68,6 +83,8 @@ class RecorClicker(mouse_method, keyboard_method):
         record_start.place(relx=0.25, rely=0.013, relwidth=0.5, relheight=0.07)
         record_label.place(relx=0, rely=0.09, relwidth=0.99, relheight=0.07)
         record_scrolledtext.place(relx=0, rely=0.17, relwidth=0.99, relheight=0.832)
+
+        g_log.success("录像界面布局完成")
 
         # ----------------------------------回放界面----------------------------------
         # 回放界面按钮和多行文本狂
@@ -89,12 +106,14 @@ class RecorClicker(mouse_method, keyboard_method):
         play_label.place(relx=0, rely=0.09, relwidth=0.99, relheight=0.07)
         play_scrolledtext.place(relx=0, rely=0.17, relwidth=0.99, relheight=0.832)
 
+        g_log.success("回放界面布局完成")
         # ----------------------------------键盘监控----------------------------------
         # 开启键盘监控,键盘进程长留。守护主进程
         args = (record_label, record_scrolledtext, play_label, play_scrolledtext)
         listener_keyboard_thread = Thread(target=self.keyboard_listener, args=args)
         listener_keyboard_thread.setDaemon(True)
         listener_keyboard_thread.start()
+        g_log.success("开启键盘监控")
 
     def record_start(self, record_label: Label, record_scrolled_text: ScrolledText):
         """
@@ -104,40 +123,44 @@ class RecorClicker(mouse_method, keyboard_method):
         """
         # 检测是否处于播放界面
         if self.notebook.select() == ".!notebook.!frame2":
-            messagebox.showwarning(title="当前处于回放界面", message="当前处于回放界面，请先切换到录制界面。")
-            print(f"{'-' * 20}当前处于回放界面，请先切换到录制界面{'-' * 20}")
+            messagebox.showwarning(title="当前处于回放界面", message="当前处于回放界面,请先切换到录制界面。")
+            g_log.warning("当前处于回放界面,请先切换到录制界面")
             return
 
         # 当录制状态为False时,开启录制
         if not self.record_status:  # 检测是否处于播放模式
             # 防止反复开始录制先清空text
             record_scrolled_text.delete(0.0, END)
+            g_log.info("滚动文本框内容清理")
 
             # 更新录制状态
             self.record_status = True
             self.play_status = False
+            g_log.info("录制状态,回放状态更新")
 
             # 创建录像文件
-            print(f"{'-' * 20}1秒后开始运行监控鼠标和键盘动作{'-' * 20}")
             time.sleep(1)
             creat_record_file(record_label)
 
             # 开始记录上一次操作时间
             global last_events_time
             last_events_time = get_time()
+            g_log.success(f"初始化last_events_time：{last_events_time}")
 
             # 单独进程,监控鼠标
             mouse_listener_thread = Thread(target=self.mouse_listener, args=(record_scrolled_text,))
             mouse_listener_thread.setDaemon(True)
             mouse_listener_thread.start()
+            g_log.success("鼠标键控线程已开启")
 
         # 当录制状态为True时,结束录制
         elif self.record_status:
             self.record_status = False
+            g_log.success(f"更新record_status状态,停止录像")
 
             # 结束自动保存录像
             write_to_txt(record_label, record_scrolled_text)
-            print(f"{'-' * 20}录制停止,更新record_status为False,在点点试试看{'-' * 20}")
+            g_log.success("录制停止,更新record_status为False,在点点试试看")
 
     def play_start(self, play_label, play_scrolledtext):
         """
@@ -145,31 +168,34 @@ class RecorClicker(mouse_method, keyboard_method):
         """
         # 检测是否处于播放界面
         if self.notebook.select() == ".!notebook.!frame":
-            messagebox.showwarning(title="当前处于录制界面", message="当前处于录制界面，请先切换到回放界面")
-            print(f"{'-' * 20}当前处于录制界面，请先切换到回放界面{'-' * 20}")
+            messagebox.showwarning(title="当前处于录制界面", message="当前处于录制界面,请先切换到回放界面")
+            g_log.warning("当前处于录制界面,请先切换到回放界面")
             return
 
         # 检测是否已经打开录像文件
         if not play_label["text"]:
             messagebox.showwarning("未打开文件", "请先打开需要播放的录像文件")
-            print(f"{'-' * 20}请先打开需要播放的录像文件{'-' * 20}")
+            g_log.warning("请先打开需要播放的录像文件")
             return
 
         # 检测当前是否处于录制模式
         if not self.play_status:  # 开始播放
             if self.record_status:  # 检测是否处于播放模式
-                messagebox.showwarning(title="当前处于录制模式", message="当前处于录制模式，请先按下F12结束录制。")
+                messagebox.showwarning(title="当前处于录制模式", message="当前处于录制模式,请先按下F12结束录制。")
+                g_log.warning("当前处于录制模式,请先按下F12结束录制。")
                 return
             self.play_status = True
+            g_log.success("回放状态play_status更新为True,开启回放")
 
             # 独立进程中进行播放
             play_video_thred = Thread(target=self.play_video, args=(play_scrolledtext,))
             play_video_thred.setDaemon(True)
             play_video_thred.start()
+            g_log.success("独立进程中进行播放已开启")
 
         elif self.play_status:  # 停止播放
             self.play_status = False
-            print(f"{'-' * 20}播放已经强制停止{'-' * 20}")
+            g_log.success("回放状态play_status更新为False,播放已经强制停止")
 
     def mouse_listener(self, scrolled_text: ScrolledText):
         """鼠标监听"""
@@ -182,13 +208,18 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测录制状态停止监控
             if not self.record_status:
+                g_log.success(f"record_status状态已经更新为False,本次鼠标移动不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_move返回False结束录制")
                 return False
 
             # 把鼠标移动事件转换成字符串插入滚动文本框
             global last_events_time
             self.write_mouse_move(scrolled_text, x, y, get_sleep_time(last_events_time))
-            # 记录本次操作结束时间，计算下个动作的间隔时间
+            g_log.info(f"鼠标移动到({x}, {y}已记录) ")
+
+            # 记录本次操作结束时间,计算下个动作的间隔时间
             last_events_time = get_time()
+            g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
         def on_click(x, y, button, pressed):
             """
@@ -200,22 +231,37 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测录制状态停止监控
             if not self.record_status:
+                g_log.success(f"record_status状态已经更新为False,本次鼠标按下动作不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_click返回False结束录制")
                 return False
 
             global last_events_time
             if pressed:
+                start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
+                g_log.info(f"检测鼠标按下动作记录前滚动文本")
+                if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
+                    g_log.warning("检测到鼠标按下动作前滚动文本框为空,准备提前插入一行移动命令")
+                    x, y = self.mouse.position  # 获取当前鼠标的位置
+                    g_log.success(f"获取鼠标当前坐标为({x}, {y})")
+                    self.write_mouse_move(scrolled_text, x, y, 0)
+                    g_log.success(f"修改第一行记录为移动到点击的点")
+
                 # 把鼠标按下转换成字符串插入滚动文本框
                 self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
-                # 记录本次操作结束时间，计算下个动作的间隔时间
+                g_log.info(f"在坐标({x}, {y})按下{button}已记录")
+
+                # 记录本次操作结束时间,计算下个动作的间隔时间
                 last_events_time = get_time()
-                print(f"{'-' * 20}在坐标({x}, {y})按下{button}已记录{'-' * 20}")
+                g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
             elif not pressed:
                 # 把鼠标松开转换成字符串插入滚动文本框
                 self.write_mouse_release(scrolled_text, f"{button}", get_sleep_time(last_events_time))
-                # 记录本次操作结束时间，计算下个动作的间隔时间
+                g_log.info(f"鼠标{button}键在({x}, {y})松开已记录")
+
+                # 记录本次操作结束时间,计算下个动作的间隔时间
                 last_events_time = get_time()
-                print(f"{'-' * 20}在坐标({x}, {y})释放{button}已记录{'-' * 20}")
+                g_log.info(f"更新last_events_time已记录：{last_events_time})")
 
         def on_scroll(x, y, dx, dy):
             """
@@ -225,18 +271,19 @@ class RecorClicker(mouse_method, keyboard_method):
             :param dy: 1向上,-1向下滚动。int类型
             :return: 鼠标滚动时触发该方法
             """
-            if x or y:
-                pass
-
             # 检测录制状态停止监控
             if not self.record_status:
+                g_log.success(f"record_status状态已经更新为False,本次鼠标滚动不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_scroll返回False结束录制")
                 return False
 
             # 把鼠标滚动事件转换成字符串插入滚动文本框
             global last_events_time
             self.write_mouse_scroll(scrolled_text, dx, dy, get_sleep_time(last_events_time))
-            # 记录本次操作结束时间，计算下个动作的间隔时间
+            g_log.info(f"鼠标在坐标({x}, {y})滚动已记录,dx：{dx}, dy:{dy}")
+            # 记录本次操作结束时间,计算下个动作的间隔时间
             last_events_time = get_time()
+            g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
         # 持续监控鼠标
         with pynput.mouse.Listener(on_move=on_move, on_click=on_click, on_scroll=on_scroll) as listener:
@@ -251,19 +298,21 @@ class RecorClicker(mouse_method, keyboard_method):
             :return: 按下按键时调用该方法
             """
             if not self.record_status:  # 如果录制未开启忽略所有按下
-                print(f"{'-' * 20}未开启录制不记录按下按键{key}{'-' * 20}")
+                g_log.info(f"未开启录制,不记录按下按键{key}")
 
             elif self.record_status:  # 如果录制状态开启
                 if key == Key.f12 or key == Key.f10:  # 如果按下的是f10或f12则忽略
-                    print(f"{'-' * 20}此时录制状态：{self.record_status}，按下{key}忽略不记录{'-' * 20}")
+                    g_log.info(f"此时录制状态：{self.record_status},按下{key}忽略不记录")
 
                 else:
                     # 把键盘按下事件写入滚动文本框
                     global last_events_time
                     self.write_key_press(record_scrolledtext, f"{key}", get_sleep_time(last_events_time))
-                    # 记录本次操作结束时间，计算下个动作的间隔时间
+                    g_log.info(f"此时录制状态：{self.record_status},按下：{key}已记录")
+
+                    # 记录本次操作结束时间,计算下个动作的间隔时间
                     last_events_time = get_time()
-                    print(f"{'-' * 20}此时录制状态：{self.record_status}，按下：{key}{'-' * 20}")
+                    g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
         def on_release(key):
             """
@@ -272,36 +321,42 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测按键
             if key == pynput.keyboard.Key.f12:  # 释放F12时
+                g_log.success("按下F12")
                 if not self.record_status:  # 释放F12开始录制
                     # 这里不改状态 调用record_start修改了
-                    print(f"{'-' * 20}检测到释放F12,尝试开始录制,并停止播放{'-' * 20}")
+                    g_log.success(f"检测到释放F12,尝试开始录制,并停止播放")
                     self.record_start(record_label, record_scrolledtext)
+                    g_log.success("调用record_start开始录制")
 
                 elif self.record_status:  # 释放F12停止录制
-                    print(f"{'-' * 20}检测到释放F12,停止录制{'-' * 20}")
                     self.record_start(record_label, record_scrolledtext)
+                    g_log.success("调用record_start,停止录制")
 
             elif key == pynput.keyboard.Key.f10:  # 释放F10时
+                g_log.success(f"检测到释放F10")
                 if not self.play_status:  # 释放F10开始播放
-                    print(f"{'-' * 20}检测到释放F10,尝试开始播放,并停止录像{'-' * 20}")
                     self.play_start(play_label, play_scrolledtext)
+                    g_log.success(f"检测到释放F10,尝试开始播放,并停止录像")
 
                 elif self.play_status:  # 释放F10停止播放
-                    print(f"{'-' * 20}检测到释放F10, 停止播放{'-' * 20}")
                     self.play_start(play_label, play_scrolledtext)
+                    g_log.success(f"调用play_start, 停止播放")
 
                 else:
-                    print(f"{'-' * 20}键盘监控,释放F10后遇到未知错误{'-' * 20}")
+                    g_log.error(f"键盘监控,释放F10后遇到未知错误")
 
-            elif not self.record_status:  # 如果录制状态未开启，则忽略
-                print(f"{'-' * 20}录制已关闭，不记录释放按键{key}{'-' * 20}")
+            elif not self.record_status:  # 如果录制状态未开启,则忽略
+                g_log.success(f"录制已关闭,不记录释放按键{key}")
+
             else:  # 当释放其他按键时,写入
                 # 把键盘释放事件写入滚动文本框
                 global last_events_time
                 self.write_key_release(record_scrolledtext, f"{key}", get_sleep_time(last_events_time))
-                # 记录本次操作结束时间，计算下个动作的间隔时间
+                g_log.info(f"此时录制状态：{self.record_status},释放：{key}")
+
+                # 记录本次操作结束时间,计算下个动作的间隔时间
                 last_events_time = get_time()
-                print(f"{'-' * 20}此时录制状态：{self.record_status}，释放：{key}{'-' * 20}")
+                g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
         # 注册系统全局热键监控键盘,监控按下F10
         with pynput.keyboard.Listener(on_press=on_press, on_release=on_release) as listener:
@@ -312,72 +367,89 @@ class RecorClicker(mouse_method, keyboard_method):
         :param play_scrolledtext: 要播放录像的滚动文本框
         :return: 1秒后自动进行播放
         """
-        print(f"{'-' * 20}1秒后开始播放录像{'-' * 20}")
+        g_log.info(f"1秒后开始播放录像")
         time.sleep(1)
 
         # 提取出所有字符串
         all_str = play_scrolledtext.get(0.0, END).splitlines()
+        g_log.info("滚动文本框所有字符串已提取")
+
         # 提取出文本行数
         all_lines = len(all_str)
-        print(f"all_lines：{all_lines}\n\n")
+        g_log.info(f"all_lines：{all_lines}")
 
         # 遍历每行并执行
         for line_num, line in zip(range(all_lines), all_str):
             if not self.play_status:  # 强制停止
-                print(f"{'-' * 20}强制结束回放{'-' * 20}")
+                g_log.warning(f"再回访时,回放状态已更新,强制结束回放")
                 break
             if line == "":  # 遇到空行跳过
-                print(f"{'-' * 20}第{line_num + 1}行为空行跳过执行{'-' * 20}")
+                g_log.warning(f"第{line_num + 1}行为空行跳过执行")
                 continue
             else:
                 # 给每一行补上self.
                 line = f"self.{line}"
+                g_log.info(f"本行待执行文本处理后:{line}")
 
-            # 给执行的内容添加tag标记，标红加下划线
+            # 给执行的内容添加tag标记,标红加下划线
             line_lenth = len(line)  # 执行行长度
+            g_log.info(f"本行待执行文本长度:{line_lenth}")
             line_index1 = f"{line_num}.0"  # 标记tag起始位置
             line_index2 = f"{line_num}.{line_lenth}"  # 标记tag结束位置
             play_scrolledtext.tag_add("in_progress", line_index1, line_index2)  # 设置tag
             play_scrolledtext.tag_config("in_progress", foreground="red", underline=True)
+            g_log.info("本行已标记为tag,并设置下划线 前景为red")
 
-            # 设置标记，当到最底部时，每次下移一行
+            # 设置标记,当到最底部时,每次下移一行
             play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 1}.0")  # 设置标记
             play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
+            g_log.info("设置标记成功,焦点移动到标记处")
 
-            # 设置标记，当到最底部时，每次下移多行
+            # 设置标记,当到最底部时,每次下移多行
             # if line_num % 20 == 0:
             #     play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 27}.0")  # 设置标记
             #     play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
+            #     g_log.info("设置标记成功,焦点移动到距离标记处{27}行")
 
             # 执行
-            print(f"准备执行内容:{line}")
             try:
+                g_log.info(f"准备执行内容:{line}")
                 eval(line)
-            except:
-                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改，回放到第{line_num + 1}行发现错误，无法继续，已结束回放。")
-                self.play_status = False
-                print(f"回放文件内容被篡改，回放到第{line_num + 1}行发现错误，无法继续，已结束回放")
-                return
+            except SyntaxError:
+                g_log.error(f"SyntaxError回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放。")
+                break
+
+            except NameError:
+                g_log.error(f"NameError回放文件记录内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放。")
+                break
 
             play_scrolledtext.tag_delete("in_progress")  # 执行完成删除tag
+            g_log.info("执行完成本行删除tag")
 
-            play_scrolledtext.mark_unset("in_progress_mark")  # 下移一行，删除标记
+            play_scrolledtext.mark_unset("in_progress_mark")  # 下移一行,删除标记
+            g_log.info("执行完成本行删除标记")
 
-            # 下移多行，删除标记方法
+            # 下移多行,删除标记
             # if line_num % 20 == 0:
             #     play_scrolledtext.mark_unset("in_progress_mark")  # 执行完成删除标记
+            #     g_log.info("执行完成本行删除标记")
 
         # 执行完成回放状态改回False
-        print(f"{'-' * 20}执行完成{'-' * 20}\n\n")
         self.play_status = False
+        g_log.success("执行完成play_status状态更新为False")
 
     def root_close(self):
         """关闭回调"""
         # 更新状态
+        g_log.warning(f"准备结束进程更新record_status和play_status状态")
+
         self.record_status = False
         self.play_status = False
 
-        # 关闭窗口，杀死所有子组件
+        g_log.warning("杀死所有子线程和组件")
+        # 关闭窗口,杀死所有子组件
         self.root.destroy()
 
 
