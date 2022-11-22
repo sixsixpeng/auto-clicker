@@ -6,12 +6,19 @@
 #### 安装教程
 - 基于python3.7.9 + windows，mac可以自己研究下打包。
 
-- 打包需要安装pyinstaller和pynput  
-    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"`  
-    `pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ pyinstaller`
+- 打包需要安装pyinstaller、pynput、loguru  
+- 打包命令在已经安装python前提下依次敲入以下命令  
 
-- 打包命令  
-    `pyinstaller -F -w --uac-admin -i m8.ico GUI_main.py keyboard_package.py mouse_package.py tool_method.py`
+```powershell
+mkdir test_vent
+python -m venv test_vent
+.\test_vent\Scripts\activate
+pip install -i https://mirrors.aliyun.com/pypi/simple/ "pynput<1.7.0"
+pip install -i https://mirrors.aliyun.com/pypi/simple/ pyinstaller
+pip install -i https://mirrors.aliyun.com/pypi/simple/ loguru
+pyinstaller -F -w --uac-admin -i m8.ico GUI_main.py keyboard_package.py mouse_package.py tool_method.py
+exit
+```
 
 
 #### 使用说明
