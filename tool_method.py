@@ -6,7 +6,7 @@ import os
 from tkinter import Label, scrolledtext, END, messagebox
 from tkinter.filedialog import askopenfilename
 from tkinter.scrolledtext import ScrolledText
-from gui_log import log_out
+from GUI_log import log_out
 
 # 日志初始化
 g_log = log_out()
@@ -41,6 +41,7 @@ def write_to_text(open_label: Label, texts: scrolledtext):
     with open(file_path, encoding="utf-8", mode="r+") as open_file:
         for line_str in open_file.readlines():  # 逐行把读取到的信息插入多行文本框
             texts.insert(END, line_str)
+            line_str = line_str.replace("\n", "")
             g_log.info(f"向滚动文本框插入：{line_str}")
 
 
@@ -95,10 +96,3 @@ def get_sleep_time(last_time: float):
     sleep_time = round(sleep_time, 6)
     g_log.info(f"获取当前时间和上一次差并保留6位数小数结果：{sleep_time}")
     return sleep_time
-
-
-if __name__ == '__main__':
-    t1 = get_time()
-    print()
-    time.sleep(t1 - get_time())
-    print(get_time())

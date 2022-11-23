@@ -6,7 +6,7 @@ from pynput.keyboard import Key
 import pynput
 from tkinter import END
 from tkinter.scrolledtext import ScrolledText
-from gui_log import log_out
+from GUI_log import log_out
 
 # 日志初始化
 g_log = log_out()

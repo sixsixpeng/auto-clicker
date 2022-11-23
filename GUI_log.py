@@ -1,6 +1,6 @@
 # coding = utf-8
 # File date: Hi_2022/11/22 22:33
-# File_name: gui_log.py
+# File_name: GUI_log.py
 import sys
 import time
 from loguru import logger

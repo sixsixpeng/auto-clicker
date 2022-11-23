@@ -4,17 +4,14 @@
 from mouse_package import mouse_method
 from keyboard_package import keyboard_method
 from tool_method import *
-from tkinter import Tk, Frame, Label, Button as tk_Button
-from tkinter.ttk import Notebook
-from tkinter.scrolledtext import ScrolledText
-from pynput.mouse import Button
-from pynput.keyboard import Key
-import pynput
 from threading import Thread
 import time
-
-left_bt = Button.left
-ctrl_key = Key.ctrl
+import pynput
+from pynput.mouse import Button
+from pynput.keyboard import Key
+from tkinter import Tk, BooleanVar
+from tkinter.ttk import Notebook, Button as tk_Button, Label, Frame, Checkbutton
+from tkinter.scrolledtext import ScrolledText
 
 # 键盘按下时间
 global last_events_time
@@ -43,9 +40,11 @@ class RecorClicker(mouse_method, keyboard_method):
 
         self.root = master
 
-        # 录制状态、播放状态
+        # 录制状态、播放状态、循环状态
         self.record_status = False
         self.play_status = False
+        self.play_cycle = BooleanVar()
+        self.play_cycle.set(True)
 
         # 初始化界面
         self.notebook = Notebook(self.root)  # 创建Notebook
@@ -72,8 +71,8 @@ class RecorClicker(mouse_method, keyboard_method):
         """
         # ----------------------------------录像界面----------------------------------
         # 录像界面按钮和多行文本框
-        record_label = Label(self.record_frame, text="", bg="FloralWhite", anchor="w")
-        record_start = tk_Button(self.record_frame, text="开始/停止[F12]", bg="Lime")
+        record_label = Label(self.record_frame, text="", anchor="w")
+        record_start = tk_Button(self.record_frame, text="开始/停止[F12]")
         record_scrolledtext = ScrolledText(self.record_frame)
 
         # 按钮方法绑定
@@ -88,21 +87,24 @@ class RecorClicker(mouse_method, keyboard_method):
 
         # ----------------------------------回放界面----------------------------------
         # 回放界面按钮和多行文本狂
-        play_label = Label(self.play_frame, text="", bg="FloralWhite", anchor="w")
-        play_start = tk_Button(self.play_frame, text="开始/停止[F10]", bg="Lime")
-        play_save = tk_Button(self.play_frame, text="保存", bg="Thistle")
-        play_open = tk_Button(self.play_frame, text="打开", bg="OldLace")
+        play_label = Label(self.play_frame, text="", anchor="w")
+        play_start = tk_Button(self.play_frame, text="开始/停止[F10]")
+        play_save = tk_Button(self.play_frame, text="保存")
+        play_open = tk_Button(self.play_frame, text="打开")
         play_scrolledtext = ScrolledText(self.play_frame)
+        play_cycle = Checkbutton(self.play_frame, text="循环", onvalue=True, offvalue=False, variable=self.play_cycle)
 
         # 按钮方法绑定
         play_start.config(command=lambda: self.play_start(play_label, play_scrolledtext))
         play_open.config(command=lambda: write_to_text(play_label, play_scrolledtext))
         play_save.config(command=lambda: write_to_txt(play_label, play_scrolledtext))
+        play_cycle.config(command=self.cycle_switch)
 
         # 回放界面布局
-        play_start.place(relx=0.1, rely=0.013, relwidth=0.28, relheight=0.07)
-        play_save.place(relx=0.48, rely=0.013, relwidth=0.15, relheight=0.07)
-        play_open.place(relx=0.73, rely=0.013, relwidth=0.15, relheight=0.07)
+        play_start.place(relx=0.05, rely=0.013, relwidth=0.28, relheight=0.07)
+        play_save.place(relx=0.38, rely=0.013, relwidth=0.15, relheight=0.07)
+        play_open.place(relx=0.58, rely=0.013, relwidth=0.15, relheight=0.07)
+        play_cycle.place(relx=0.77, rely=0.013, relwidth=0.15, relheight=0.07)
         play_label.place(relx=0, rely=0.09, relwidth=0.99, relheight=0.07)
         play_scrolledtext.place(relx=0, rely=0.17, relwidth=0.99, relheight=0.832)
 
@@ -221,7 +223,7 @@ class RecorClicker(mouse_method, keyboard_method):
             last_events_time = get_time()
             g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
-        def on_click(x, y, button, pressed):
+        def on_click(x, y, button: Button, pressed):
             """
             :param x: 点击时的x坐标, 绝对坐标。int类型
             :param y: 点击时的y坐标,绝对坐标。int类型
@@ -238,13 +240,12 @@ class RecorClicker(mouse_method, keyboard_method):
             global last_events_time
             if pressed:
                 start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
-                g_log.info(f"检测鼠标按下动作记录前滚动文本")
+                g_log.info(f"检测鼠标按下动作记录前滚动文本框内容")
                 if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
-                    g_log.warning("检测到鼠标按下动作前滚动文本框为空,准备提前插入一行移动命令")
+                    g_log.warning("检测到鼠标按下动作记录前滚动文本框内容为空,准备提前插入一行移动命令")
                     x, y = self.mouse.position  # 获取当前鼠标的位置
                     g_log.success(f"获取鼠标当前坐标为({x}, {y})")
                     self.write_mouse_move(scrolled_text, x, y, 0)
-                    g_log.success(f"修改第一行记录为移动到点击的点")
 
                 # 把鼠标按下转换成字符串插入滚动文本框
                 self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
@@ -292,7 +293,7 @@ class RecorClicker(mouse_method, keyboard_method):
     def keyboard_listener(self, record_label, record_scrolledtext, play_label, play_scrolledtext):
         """键盘监听"""
 
-        def on_press(key):
+        def on_press(key: Key):
             """
             :param key: 按下的按键。pynput.keyboard.Key
             :return: 按下按键时调用该方法
@@ -305,6 +306,15 @@ class RecorClicker(mouse_method, keyboard_method):
                     g_log.info(f"此时录制状态：{self.record_status},按下{key}忽略不记录")
 
                 else:
+                    start_tetx = record_scrolledtext.get('0.0', END).replace("\n", "")
+                    g_log.info(f"检测键盘按下动作记录前滚动文本框中的内容")
+                    if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
+                        g_log.warning("检测键盘按下动作记录前滚动文本框中的内容为空,准备提前插入一行移动命令")
+                        x, y = self.mouse.position  # 获取当前鼠标的位置
+                        g_log.success(f"获取鼠标当前坐标为({x}, {y})")
+                        self.write_mouse_move(record_scrolledtext, x, y, 0)
+                        g_log.success(f"修改第一行记录为移动到点击的点")
+
                     # 把键盘按下事件写入滚动文本框
                     global last_events_time
                     self.write_key_press(record_scrolledtext, f"{key}", get_sleep_time(last_events_time))
@@ -378,10 +388,33 @@ class RecorClicker(mouse_method, keyboard_method):
         all_lines = len(all_str)
         g_log.info(f"all_lines：{all_lines}")
 
+        g_log.success("检查是否循环执行")
+        if self.play_cycle.get():
+            g_log.success("play_cycle为True,循环执行直至强制播放停止")
+            times = 1
+            while self.play_cycle.get():
+                if not self.play_status:
+                    g_log.warning("play_status录制状态已经更新,退出循环执行")
+                    break
+                g_log.success(f"第{times}轮循环开始执行")
+                self.play_analysis(play_scrolledtext, all_lines, all_str)
+                g_log.success(f"第{times}轮循环执行完成")
+                times += 1
+
+        else:
+            g_log.success("play_cycle为False,只执行一轮")
+            self.play_analysis(play_scrolledtext, all_lines, all_str)
+
+        # 执行完成回放状态改回False
+        self.play_status = False
+        g_log.success("执行完成play_status状态更新为False")
+
+    def play_analysis(self, play_scrolledtext: ScrolledText, all_lines, all_str):
+        """执行滚动文本框中的字符串"""
         # 遍历每行并执行
         for line_num, line in zip(range(all_lines), all_str):
             if not self.play_status:  # 强制停止
-                g_log.warning(f"再回访时,回放状态已更新,强制结束回放")
+                g_log.warning(f"正在回放时,回放状态更新,强制结束回放")
                 break
             if line == "":  # 遇到空行跳过
                 g_log.warning(f"第{line_num + 1}行为空行跳过执行")
@@ -436,9 +469,14 @@ class RecorClicker(mouse_method, keyboard_method):
             #     play_scrolledtext.mark_unset("in_progress_mark")  # 执行完成删除标记
             #     g_log.info("执行完成本行删除标记")
 
-        # 执行完成回放状态改回False
-        self.play_status = False
-        g_log.success("执行完成play_status状态更新为False")
+    def cycle_switch(self):
+        """
+        :return: 无返回修改循环状态和选中状态
+        """
+        if self.play_cycle:
+            g_log.success(f"循环状态play_cycle更新为{self.play_cycle.get()}")
+        else:
+            g_log.success(f"循环状态play_cycle更新为{self.play_cycle.get()}")
 
     def root_close(self):
         """关闭回调"""
@@ -473,6 +511,6 @@ if __name__ == '__main__':
     root.resizable(False, False)  # 不可调整大小
 
     # 窗口置顶
-    # root.wm_attributes('-topmost', 1)
+    root.wm_attributes('-topmost', 1)
 
     RecorClicker(root)
