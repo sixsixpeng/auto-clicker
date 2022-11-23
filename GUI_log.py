@@ -25,7 +25,7 @@ def log_out():
     current_timestamp = time.time()
     format_time = time.localtime(current_timestamp)
     file_name = f"./record/log/{time.strftime('%Y%m%d', format_time)}.log"
-    logger.add(file_name, rotation='00:00', level=5, format=log_format)
+    logger.add(file_name, rotation='00:00', level=5, format=log_format, retention='7 days')
     return logger
 
 
