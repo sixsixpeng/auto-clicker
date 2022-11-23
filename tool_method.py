@@ -26,7 +26,7 @@ def write_to_text(open_label: Label, texts: scrolledtext):
 
     # 更新label信息
     if not file_path:  # 直接关闭的话
-        g_log.warning("未打开录像文件, 停止写入。")
+        g_log.warning("未打开录像文件, 停止写入")
         return
 
     g_log.info(f"选择录像文件:{file_path}")
@@ -60,7 +60,8 @@ def write_to_txt(open_label: Label, text: ScrolledText):
     text_message = text.get("0.0", END)
     with open(path, encoding="utf-8", mode="w") as open_file:
         open_file.write(text_message)
-        g_log.success(f"滚动文本框信息写入{path}完成")
+
+    g_log.success(f"滚动文本框信息写入{path}完成")
 
     # 弹窗提示
     messagebox.showinfo(title='保存成功！', message=f'已保存至\n{path}')  # 提示信息对话窗

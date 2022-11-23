@@ -16,7 +16,7 @@ class keyboard_method:
     def __init__(self):
         # 键盘实例化
         self.keyboard = pynput.keyboard.Controller()
-        g_log.success("键盘实例化完成")
+        g_log.success("键盘实例化")
 
     def keyboard_press(self, key: Key, sleep_time: float):
         """

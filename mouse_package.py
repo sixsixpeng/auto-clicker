@@ -19,7 +19,7 @@ class mouse_method:
     def __init__(self):
         # 鼠标实例化
         self.mouse = pynput.mouse.Controller()
-        g_log.success("鼠标实例化完成。")
+        g_log.success("鼠标实例化")
 
     def mouse_move(self, x, y, sleep_time: float):
         """
@@ -31,7 +31,7 @@ class mouse_method:
         g_log.info(f"执行鼠标到({x}, {y})前先休眠{sleep_time}秒")
         time.sleep(sleep_time)
         self.mouse.position = (x, y)
-        g_log.success(f"执行鼠标到({x}, {y})完成")
+        g_log.info(f"执行鼠标到({x}, {y})完成")
 
     @staticmethod
     def write_mouse_move(text: ScrolledText, x, y, sleep_time: float):
@@ -43,7 +43,7 @@ class mouse_method:
         :return: 向滚动文本框最后写入调用mouse_move方法的字符串
         """
         text.insert(END, f"mouse_move({x}, {y}, {sleep_time})\n")
-        g_log.success(f"mouse_move({x}, {y}, {sleep_time}) 插入滚动文本框")
+        g_log.info(f"mouse_move({x}, {y}, {sleep_time}) 插入滚动文本框")
 
     def mouse_press(self, mouse_button: Button, sleep_time: float):
         """
