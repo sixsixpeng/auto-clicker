@@ -37,8 +37,8 @@ class keyboard_method:
         :param sleep_time: 动作间隔时间,会先在执行动作前休眠此事件再执行
         :return: 向滚动文本框最后写入调用keyboard_press方法的字符串
         """
-        text.insert(END, f"self.keyboard_press({key}, {sleep_time})\n")
-        g_log.success(f"self.keyboard_press({key}, {sleep_time}) 插入滚动文本框")
+        text.insert(END, f"keyboard_press({key}, {sleep_time})\n")
+        g_log.success(f"keyboard_press({key}, {sleep_time}) 插入滚动文本框")
 
     def keyboard_release(self, key: Key, sleep_time: float):
         """
@@ -59,5 +59,5 @@ class keyboard_method:
         :param sleep_time: 动作间隔时间,会先在执行动作前休眠此事件再执行
         :return: 向滚动文本框最后写入调用keyboard_release方法的字符串
         """
-        text.insert(END, f"self.keyboard_release({key}, {sleep_time})\n")
-        g_log.success(f"self.keyboard_release({key}, {sleep_time}) 插入滚动文本框")
+        text.insert(END, f"keyboard_release({key}, {sleep_time})\n")
+        g_log.success(f"keyboard_release({key}, {sleep_time}) 插入滚动文本框")
