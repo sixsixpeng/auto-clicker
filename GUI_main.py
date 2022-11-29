@@ -495,14 +495,12 @@ class RecorClicker(mouse_method, keyboard_method):
             try:
                 g_log.info(f"准备执行内容:{line}")
                 eval(line)
-            except SyntaxError:
-                g_log.error(f"SyntaxError回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+            except (SyntaxError, AttributeError, NameError, BaseException):
                 messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
-                break
-
-            except NameError:
-                g_log.error(f"NameError回放文件记录内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
-                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+                self.play_status = False
+                play_scrolledtext.tag_delete("in_progress")  # 报错删除tag
+                play_scrolledtext.mark_unset("in_progress_mark")  # 报错删除标记
+                g_log.error(f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
                 break
 
             play_scrolledtext.tag_delete("in_progress")  # 执行完成删除tag
