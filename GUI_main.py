@@ -40,11 +40,18 @@ class RecorClicker(mouse_method, keyboard_method):
 
         self.root = master
 
-        # 录制状态、播放状态、循环状态
-        self.record_status = False
-        self.play_status = False
-        self.play_cycle = BooleanVar()
+        self.record_status = False  # 录制状态
+        self.mouse_track = BooleanVar()  # 鼠标轨迹录制状态
+        self.mouse_track.set(False)
+
+        self.play_status = False  # 播放状态
+        self.play_cycle = BooleanVar()  # 循环状态
         self.play_cycle.set(True)
+
+        g_log.success(f"初始化,设置录制状态record_status为{self.record_status}")
+        g_log.success(f"初始化,设置鼠标轨迹录制状态mouse_track为{self.mouse_track.get()}")
+        g_log.success(f"初始化,设置播放状态play_status为{self.play_status}")
+        g_log.success(f"初始化,设置回放循环状态play_cycle为{self.play_cycle.get()}")
 
         # 初始化界面
         self.notebook = Notebook(self.root)  # 创建Notebook
@@ -73,13 +80,16 @@ class RecorClicker(mouse_method, keyboard_method):
         # 录像界面按钮和多行文本框
         record_label = Label(self.record_frame, text="", anchor="w")
         record_start = tk_Button(self.record_frame, text="开始/停止[F12]")
+        record_mouse_track = Checkbutton(self.record_frame, text="记录鼠标轨迹", onvalue=True, offvalue=False, variable=self.mouse_track)
         record_scrolledtext = ScrolledText(self.record_frame)
 
         # 按钮方法绑定
         record_start.config(command=lambda: self.record_start(record_label, record_scrolledtext))
+        record_mouse_track.config(command=self.mouse_track_switch)
 
         # 录像界面布局
-        record_start.place(relx=0.25, rely=0.013, relwidth=0.5, relheight=0.07)
+        record_start.place(relx=0.1, rely=0.013, relwidth=0.5, relheight=0.07)
+        record_mouse_track.place(relx=0.63, rely=0.013, relwidth=0.3, relheight=0.07)
         record_label.place(relx=0, rely=0.09, relwidth=0.99, relheight=0.07)
         record_scrolledtext.place(relx=0, rely=0.17, relwidth=0.99, relheight=0.832)
 
@@ -148,6 +158,7 @@ class RecorClicker(mouse_method, keyboard_method):
             global last_events_time
             last_events_time = get_time()
             g_log.success(f"初始化last_events_time：{last_events_time}")
+            g_log.success(f"当前鼠标轨迹录制状态mouse_track为{self.mouse_track.get()}")
 
             # 单独进程,监控鼠标
             mouse_listener_thread = Thread(target=self.mouse_listener, args=(record_scrolled_text,))
@@ -214,14 +225,18 @@ class RecorClicker(mouse_method, keyboard_method):
                 g_log.success(f"record_status状态已经更新为False,mouse_listener.on_move返回False结束录制")
                 return False
 
-            # 把鼠标移动事件转换成字符串插入滚动文本框
-            global last_events_time
-            self.write_mouse_move(scrolled_text, x, y, get_sleep_time(last_events_time))
-            g_log.info(f"鼠标移动到({x}, {y}已记录) ")
+            if self.mouse_track.get():  # 如果鼠标轨迹开启则记录
+                # 把鼠标移动事件转换成字符串插入滚动文本框
+                global last_events_time
+                self.write_mouse_move(scrolled_text, x, y, get_sleep_time(last_events_time))
+                g_log.info(f"鼠标移动到({x}, {y}已记录) ")
 
-            # 记录本次操作结束时间,计算下个动作的间隔时间
-            last_events_time = get_time()
-            g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
+                # 记录本次操作结束时间,计算下个动作的间隔时间
+                last_events_time = get_time()
+                g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
+
+            elif not self.mouse_track.get():  # 未开启轨迹记录不记录鼠标移动
+                g_log.info(f"鼠标滚动至坐标({x}, {y}),滚动检测鼠标轨迹记录未开启不记录")
 
         def on_click(x, y, button: Button, pressed):
             """
@@ -238,31 +253,63 @@ class RecorClicker(mouse_method, keyboard_method):
                 return False
 
             global last_events_time
+            # 鼠标按下事件
             if pressed:
-                start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
-                g_log.info(f"检测鼠标按下动作记录前滚动文本框内容")
-                if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
-                    g_log.warning("检测到鼠标按下动作记录前滚动文本框内容为空,准备提前插入一行移动命令")
-                    x, y = self.mouse.position  # 获取当前鼠标的位置
-                    g_log.success(f"获取鼠标当前坐标为({x}, {y})")
+                # 如果鼠标轨迹开启则直接记录
+                if self.mouse_track.get():
+                    start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
+                    g_log.info(f"检测鼠标按下动作记录前滚动文本框内容")
+                    if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
+                        g_log.warning("检测到鼠标按下动作记录前滚动文本框内容为空,准备提前插入一行移动命令")
+                        x, y = self.mouse.position  # 获取当前鼠标的位置
+                        g_log.success(f"获取鼠标当前坐标为({x}, {y})")
+                        self.write_mouse_move(scrolled_text, x, y, 0)
+
+                    # 把鼠标按下转换成字符串插入滚动文本框
+                    self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                    g_log.info(f"在坐标({x}, {y})按下{button}已记录")
+
+                    # 记录本次操作结束时间,计算下个动作的间隔时间
+                    last_events_time = get_time()
+                    g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
+
+                # 未开启轨迹记录则先插入一条移动鼠标到点击点
+                elif not self.mouse_track.get():
+                    # 先插入一条移动到点击点的命令
                     self.write_mouse_move(scrolled_text, x, y, 0)
 
-                # 把鼠标按下转换成字符串插入滚动文本框
-                self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
-                g_log.info(f"在坐标({x}, {y})按下{button}已记录")
+                    # 把鼠标按下转换成字符串插入滚动文本框
+                    self.write_mouse_press(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                    g_log.info(f"在坐标({x}, {y})按下{button}已记录")
 
-                # 记录本次操作结束时间,计算下个动作的间隔时间
-                last_events_time = get_time()
-                g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
+                    # 记录本次操作结束时间,计算下个动作的间隔时间
+                    last_events_time = get_time()
+                    g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
+            # 鼠标释放事件
             elif not pressed:
-                # 把鼠标松开转换成字符串插入滚动文本框
-                self.write_mouse_release(scrolled_text, f"{button}", get_sleep_time(last_events_time))
-                g_log.info(f"鼠标{button}键在({x}, {y})松开已记录")
+                # 如果鼠标轨迹开启则记录
+                if self.mouse_track.get():
+                    # 把鼠标松开转换成字符串插入滚动文本框
+                    self.write_mouse_release(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                    g_log.info(f"鼠标{button}键在({x}, {y})松开已记录")
 
-                # 记录本次操作结束时间,计算下个动作的间隔时间
-                last_events_time = get_time()
-                g_log.info(f"更新last_events_time已记录：{last_events_time})")
+                    # 记录本次操作结束时间,计算下个动作的间隔时间
+                    last_events_time = get_time()
+                    g_log.info(f"更新last_events_time已记录：{last_events_time})")
+
+                # 未开启轨迹记录则先插入一条移动鼠标到点击点
+                elif not self.mouse_track.get():
+                    # 先插入一条移动到点击点的命令
+                    self.write_mouse_move(scrolled_text, x, y, 0)
+
+                    # 把鼠标松开转换成字符串插入滚动文本框
+                    self.write_mouse_release(scrolled_text, f"{button}", get_sleep_time(last_events_time))
+                    g_log.info(f"鼠标{button}键在({x}, {y})松开已记录")
+
+                    # 记录本次操作结束时间,计算下个动作的间隔时间
+                    last_events_time = get_time()
+                    g_log.info(f"更新last_events_time已记录：{last_events_time})")
 
         def on_scroll(x, y, dx, dy):
             """
@@ -474,6 +521,10 @@ class RecorClicker(mouse_method, keyboard_method):
         :return: 无返回修改循环状态和选中状态
         """
         g_log.success(f"回放循环状态play_cycle更新为{self.play_cycle.get()}")
+
+    def mouse_track_switch(self):
+        """鼠标轨迹记录开关回调"""
+        g_log.success(f"鼠标轨迹记录开关mouse_track更新为{self.mouse_track.get()}")
 
     def root_close(self):
         """关闭回调"""
