@@ -80,16 +80,16 @@ class RecorClicker(mouse_method, keyboard_method):
         # 录像界面按钮和多行文本框
         record_label = Label(self.record_frame, text="", anchor="w")
         record_start = tk_Button(self.record_frame, text="开始/停止[F12]")
-        record_mouse_track = Checkbutton(self.record_frame, text="记录鼠标轨迹", onvalue=True, offvalue=False, variable=self.mouse_track)
+        mouse_track = Checkbutton(self.record_frame, text="鼠标轨迹", onvalue=True, offvalue=False, variable=self.mouse_track)
         record_scrolledtext = ScrolledText(self.record_frame)
 
         # 按钮方法绑定
         record_start.config(command=lambda: self.record_start(record_label, record_scrolledtext))
-        record_mouse_track.config(command=self.mouse_track_switch)
+        mouse_track.config(command=lambda: self.cycle_track_switch("mouse_track"))
 
         # 录像界面布局
         record_start.place(relx=0.1, rely=0.013, relwidth=0.5, relheight=0.07)
-        record_mouse_track.place(relx=0.63, rely=0.013, relwidth=0.3, relheight=0.07)
+        mouse_track.place(relx=0.63, rely=0.013, relwidth=0.3, relheight=0.07)
         record_label.place(relx=0, rely=0.09, relwidth=0.99, relheight=0.07)
         record_scrolledtext.place(relx=0, rely=0.17, relwidth=0.99, relheight=0.832)
 
@@ -107,7 +107,7 @@ class RecorClicker(mouse_method, keyboard_method):
         play_start.config(command=lambda: self.play_start(play_label, play_scrolledtext))
         play_open.config(command=lambda: write_to_text(play_label, play_scrolledtext))
         play_save.config(command=lambda: write_to_txt(play_label, play_scrolledtext))
-        play_cycle.config(command=self.cycle_switch)
+        play_cycle.config(command=lambda: self.cycle_track_switch("play_cycle"))
 
         # 回放界面布局
         play_start.place(relx=0.05, rely=0.013, relwidth=0.28, relheight=0.07)
@@ -221,8 +221,8 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测录制状态停止监控
             if not self.record_status:
-                g_log.info(f"record_status状态已经更新为False,本次鼠标移动不记录")
-                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_move返回False结束录制")
+                g_log.info(f"录制状态为False,鼠标移动到({x}, {y})不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_move返回False结束鼠标监控")
                 return False
 
             if self.mouse_track.get():  # 如果鼠标轨迹开启则记录
@@ -236,7 +236,7 @@ class RecorClicker(mouse_method, keyboard_method):
                 g_log.info(f"操作结束更新last_events_time已记录：{last_events_time})")
 
             elif not self.mouse_track.get():  # 未开启轨迹记录不记录鼠标移动
-                g_log.info(f"鼠标滚动至坐标({x}, {y}),滚动检测鼠标轨迹记录未开启不记录")
+                g_log.info(f"鼠标移动至坐标({x}, {y}),滚动检测鼠标轨迹记录未开启不记录")
 
         def on_click(x, y, button: Button, pressed):
             """
@@ -248,8 +248,8 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测录制状态停止监控
             if not self.record_status:
-                g_log.info(f"record_status状态已经更新为False,本次鼠标按下动作不记录")
-                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_click返回False结束录制")
+                g_log.info(f"录制状态已经更新为False,本次鼠标在({x}, {y})按下{button}不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_click返回False结束鼠标监控")
                 return False
 
             global last_events_time
@@ -257,10 +257,11 @@ class RecorClicker(mouse_method, keyboard_method):
             if pressed:
                 # 如果鼠标轨迹开启则直接记录
                 if self.mouse_track.get():
-                    start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
+
                     g_log.info(f"检测鼠标按下动作记录前滚动文本框内容")
+                    start_tetx = scrolled_text.get('0.0', END).replace("\n", "")
                     if start_tetx == "":  # 检测第一个鼠标按下动记录前滚动文本框是否为空
-                        g_log.warning("检测到鼠标按下动作记录前滚动文本框内容为空,准备提前插入一行移动命令")
+                        g_log.success("检测到鼠标按下动作记录前滚动文本框内容为空,准备提前插入一行移动命令")
                         x, y = self.mouse.position  # 获取当前鼠标的位置
                         g_log.success(f"获取鼠标当前坐标为({x}, {y})")
                         self.write_mouse_move(scrolled_text, x, y, 0)
@@ -321,8 +322,8 @@ class RecorClicker(mouse_method, keyboard_method):
             """
             # 检测录制状态停止监控
             if not self.record_status:
-                g_log.info(f"record_status状态已经更新为False,本次鼠标滚动不记录")
-                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_scroll返回False结束录制")
+                g_log.info(f"录制状态已经更新为False,鼠标在({x}, {y})点向{'上' if dy > 0 else '下'}滚动不记录")
+                g_log.success(f"record_status状态已经更新为False,mouse_listener.on_scroll返回False结束鼠标监控")
                 return False
 
             # 把鼠标滚动事件转换成字符串插入滚动文本框
@@ -403,7 +404,7 @@ class RecorClicker(mouse_method, keyboard_method):
                     g_log.error(f"键盘监控,释放F10后遇到未知错误")
 
             elif not self.record_status:  # 如果录制状态未开启,则忽略
-                g_log.success(f"录制已关闭,不记录释放按键{key}")
+                g_log.success(f"录制状态关闭,不记录按键{key}释放")
 
             else:  # 当释放其他按键时,写入
                 # 把键盘释放事件写入滚动文本框
@@ -471,58 +472,57 @@ class RecorClicker(mouse_method, keyboard_method):
                 line = f"self.{line}"
                 g_log.info(f"本行待执行文本处理后:{line}")
 
-            # 给执行的内容添加tag标记,标红加下划线
+            # 给执行的内容添加tag、mark,标红加下划线
             line_lenth = len(line)  # 执行行长度
             g_log.info(f"本行待执行文本长度:{line_lenth}")
-            line_index1 = f"{line_num}.0"  # 标记tag起始位置
-            line_index2 = f"{line_num}.{line_lenth}"  # 标记tag结束位置
+            line_index1 = f"{line_num}.0"  # 设定tag起始位置
+            line_index2 = f"{line_num}.{line_lenth}"  # 设定tag结束位置
             play_scrolledtext.tag_add("in_progress", line_index1, line_index2)  # 设置tag
             play_scrolledtext.tag_config("in_progress", foreground="red", underline=True)
-            g_log.info("本行已标记为tag,并设置下划线 前景为red")
+            g_log.info("本行已mark为tag,并设置下划线 前景为red")
 
-            # 设置标记,当到最底部时,每次下移一行
-            play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 1}.0")  # 设置标记
-            play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
-            g_log.info("设置标记成功,焦点移动到标记处")
+            # 设置mark,当到最底部时,每次下移一行
+            play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 1}.0")  # 设置mark
+            play_scrolledtext.see("in_progress_mark")  # 移动光标到mark
+            g_log.info(f"设置mark成功,焦点移动到第{line_num}行")
 
-            # 设置标记,当到最底部时,每次下移多行
+            # 设置mark,当到最底部时,每次下移多行
             # if line_num % 20 == 0:
-            #     play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 27}.0")  # 设置标记
-            #     play_scrolledtext.see("in_progress_mark")  # 移动光标到标记
-            #     g_log.info("设置标记成功,焦点移动到距离标记处{27}行")
+            #     play_scrolledtext.mark_set("in_progress_mark", f"{line_num + 27}.0")  # 设置mark
+            #     play_scrolledtext.see("in_progress_mark")  # 移动光标到mark
+            #     g_log.info("设置mark成功,焦点移动到距离mark处{27}行")
 
             # 执行
             try:
                 g_log.info(f"准备执行内容:{line}")
                 eval(line)
             except (SyntaxError, AttributeError, NameError, BaseException):
-                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+                g_log.error(f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
                 self.play_status = False
                 play_scrolledtext.tag_delete("in_progress")  # 报错删除tag
-                play_scrolledtext.mark_unset("in_progress_mark")  # 报错删除标记
-                g_log.error(f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
+                play_scrolledtext.mark_unset("in_progress_mark")  # 报错删除mark
+                g_log.error("遇到错误,停止执行并已有删除tag和mark")
+                messagebox.showerror(title="录像文件损坏", message=f"回放文件内容被篡改,回放到第{line_num + 1}行发现错误,无法继续,已结束回放")
                 break
 
             play_scrolledtext.tag_delete("in_progress")  # 执行完成删除tag
-            g_log.info("执行完成本行删除tag")
+            play_scrolledtext.mark_unset("in_progress_mark")  # 下移一行,删除mark
 
-            play_scrolledtext.mark_unset("in_progress_mark")  # 下移一行,删除标记
-            g_log.info("执行完成本行删除标记")
+            g_log.info("执行完成本行删除tag和mark")
 
-            # 下移多行,删除标记
+            # 下移多行,删除mark
             # if line_num % 20 == 0:
-            #     play_scrolledtext.mark_unset("in_progress_mark")  # 执行完成删除标记
-            #     g_log.info("执行完成本行删除标记")
+            #     play_scrolledtext.mark_unset("in_progress_mark")  # 执行完成删除mark
+            #     g_log.info("执行完成本行删除mark")
 
-    def cycle_switch(self):
+    def cycle_track_switch(self, switch: str):
         """
-        :return: 无返回修改循环状态和选中状态
+        :return: 无返回，记录修改后的循环状态或鼠标轨迹记录状态
         """
-        g_log.success(f"回放循环状态play_cycle更新为{self.play_cycle.get()}")
-
-    def mouse_track_switch(self):
-        """鼠标轨迹记录开关回调"""
-        g_log.success(f"鼠标轨迹记录开关mouse_track更新为{self.mouse_track.get()}")
+        if switch == "play_cycle":  # 播放循环状态修改回调
+            g_log.success(f"{switch}状态更新为{self.play_cycle.get()}")
+        elif switch == "mouse_track":  # 鼠标轨迹记录状态修改回调
+            g_log.success(f"{switch}状态更新为{self.mouse_track.get()}")
 
     def root_close(self):
         """关闭回调"""

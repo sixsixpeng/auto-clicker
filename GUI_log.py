@@ -17,7 +17,7 @@ def log_out():
     logger.error("'error'级别日志,严重度值40")
     logger.critical("'critical'级别日志,严重度值50")
     """
-    log_format = "<level> {time:YYYY-MM-DD HH:mm:ss.ms} | level:{level} | ThreadID:{thread}| file:{file} | {module}.{function} | line{line} | {message} </level>"
+    log_format = "<level> {time:YYYY-MM-DD HH:mm:ss.ms} | level:{level} | ThreadID:{thread}| {module}.{function}:{line} | {message} </level>"
     logger.remove()  # 先删除默认样式
     logger.add(sys.stdout, level=25, format=log_format, colorize=True)  # 输出到控制台,并设置输出最低为5，自定义日志颜色
 
@@ -27,8 +27,3 @@ def log_out():
     file_name = f"./record/log/{time.strftime('%Y%m%d', format_time)}.log"
     logger.add(file_name, rotation='00:00', level=5, format=log_format)
     return logger
-
-
-if __name__ == '__main__':
-    loger = log_out()
-    loger.info("ceshi")

@@ -28,15 +28,67 @@ https://mirrors.ustc.edu.cn/pypi/web/simple/
 https://mirrors.aliyun.com/pypi/simple/
 https://mirrors.163.com/pypi/simple/
 https://mirrors.cloud.tencent.com/pypi/simple/
-https://mirrors.huaweicloud.com/repository/pypi/simple
+https://mirrors.huaweicloud.com/repository/pypi/simple/
 https://mirrors.bfsu.edu.cn/pypi/web/pypi/
 http://mirrors.hit.edu.cn/pypi/web/simple/
 ```
 
-#### 使用说明
 
-自己看，界面就那几个按钮
 
 #### 截图
-![输入图片说明](%E5%BD%95%E5%83%8F%E7%95%8C%E9%9D%A2%E6%88%AA%E5%9B%BE--%E5%8A%A0%E8%BD%A8%E8%BF%B9%E5%8B%BE%E9%80%89%E7%89%88%E6%9C%ACimage.png)
-![输入图片说明](%E5%9B%9E%E6%94%BE%E7%95%8C%E9%9D%A2.png)
+
+- 录制界面
+
+![image-20221129195531006](https://sixsixsixpeng.gitee.io/my_pictures/202211291957608.png)
+
+
+
+- 回放界面
+
+![image-20221129195648628](https://sixsixsixpeng.gitee.io/my_pictures/202211291957889.png)
+
+
+
+#### 使用说明
+
+1. 由于某些应用需要管理员权限才能够正常点击，所以默认会索取管理员权限运行。
+
+2. 特别需要注意，在回放中按下快捷键或者开始/停止键结束回放，会执行完成最后一个动作才结束。
+
+3. 回放中如果执行遇到位置错误会直接结束执行与循环。
+
+4. 脚本所有记录中带6位小数的数字是指在执行这个动作前延时(秒)，跟根据需要自行修改
+
+   以下所有的sleep_time都代表执行这个动作前休眠的时间(秒)
+
+   - keyboard_press(key, sleep_time)执行键盘按键按下动作，key代表按下的按键
+   - keyboard_release(key, sleep_time)执行键盘按键释放动作，key代表按下的按键
+   - mouse_move(x, y, sleep_time)执行鼠标移动动作，x, y代表移动到的坐标位置，屏幕左上角坐标为(0, 0)
+   - mouse_press(mouse_button, sleep_time)执行鼠标按键按下动作，mouse_button代表按下按键，可替换为`Button.left`、`Button.right`、`Button.middle`
+   - mouse_release(mouse_button, sleep_time)执行鼠标按键释放动作，mouse_button代表按下按键，可替换同上
+   - mouse_scroll(x, y, sleep_time)执行鼠标滚轮滚动，滚动动作xy只能写1或-1，如x=0,y=-1代表滚轮向下滚动
+
+5. 录制开始前会清空滚动文本框后创建一个新文件，在录制界面修改脚本的请单独保存，或者在回放界面打开后修改保存。
+
+6. 脚本执行直接读取滚动文本框的内容可直接在滚动文本框调试
+
+7. 鼠标轨迹开关
+
+   - 默认关
+
+   - 勾选开，会记录鼠标所有的移动动作，脚本将会特别长。
+   - 不勾选关，只会在进行鼠标点击和释放，以及键盘按下和释放前移动一次。会有鼠标闪烁的效果
+
+8. 循环开关
+
+   - 默认开
+
+   - 勾选开，会一直循环执行直到点击停止按钮或者按下F10
+   - 不勾选关，只会执行一遍
+
+9. 回放界面（F10）和录制界面(F12)两个开始按键用的是不一样的快捷键请注意。
+
+10. 打开应用程序时会在瞠目当前目录下创建一个record目录保存录像文件，并在recordm目录下创建一个log目录保存日志文件，日志文件每天更新一次。
+
+
+
