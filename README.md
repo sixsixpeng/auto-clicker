@@ -18,6 +18,7 @@ pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ "pynput<1.7.0"
 pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ pyinstaller
 pip install -i https://pypi.tuna.tsinghua.edu.cn/simple/ loguru
 pyinstaller -F -w --uac-admin -i m8.ico -n "Auto Clicker" GUI_main.py keyboard_package.py mouse_package.py tool_method.py GUI_log.py
+exit
 ```
 
 ```
@@ -57,7 +58,7 @@ http://mirrors.hit.edu.cn/pypi/web/simple/
 
 3. 回放中如果执行遇到位置错误会直接结束执行与循环。
 
-4. 脚本所有记录中带6位小数的数字是指在执行这个动作前延时(秒)，根据需要自行修改
+4. 脚本所有记录中带6位小数的数字是指在执行这个动作前延时(秒)，跟根据需要自行修改
 
    以下所有的sleep_time都代表执行这个动作前休眠的时间(秒)
 
@@ -86,9 +87,9 @@ http://mirrors.hit.edu.cn/pypi/web/simple/
    - 勾选开，会一直循环执行直到点击停止按钮或者按下F10
    - 不勾选关，只会执行一遍
 
-9. 回放界面（F10）和录制界面(F12)用的是不一样的快捷键请注意。
+9. 回放界面（F10）和录制界面(F12)两个开始按键用的是不一样的快捷键请注意。
 
-10. 打开应用程序时会在瞠目当前目录下创建一个record目录保存录像文件，并在record目录下创建一个log目录保存日志文件，日志文件每天新建一次。
+10. 打开应用程序时会在瞠目当前目录下创建一个record目录保存录像文件，并在recordm目录下创建一个log目录保存日志文件，日志文件每天更新一次。
 
 
 
