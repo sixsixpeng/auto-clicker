@@ -41,12 +41,10 @@ class RecorClicker(mouse_method, keyboard_method):
         self.root = master
 
         self.record_status = False  # 录制状态
-        self.mouse_track = BooleanVar()  # 鼠标轨迹录制状态
-        self.mouse_track.set(False)
+        self.mouse_track = BooleanVar(value=False)  # 鼠标轨迹录制状态
 
         self.play_status = False  # 播放状态
-        self.play_cycle = BooleanVar()  # 循环状态
-        self.play_cycle.set(True)
+        self.play_cycle = BooleanVar(value=True)  # 循环播放状态
 
         g_log.success(f"初始化,设置录制状态record_status为{self.record_status}")
         g_log.success(f"初始化,设置鼠标轨迹录制状态mouse_track为{self.mouse_track.get()}")
@@ -81,7 +79,7 @@ class RecorClicker(mouse_method, keyboard_method):
         record_label = Label(self.record_frame, text="", anchor="w")
         record_start = tk_Button(self.record_frame, text="开始/停止[F12]")
         mouse_track = Checkbutton(self.record_frame, text="鼠标轨迹", onvalue=True, offvalue=False, variable=self.mouse_track)
-        record_scrolledtext = ScrolledText(self.record_frame)
+        record_scrolledtext = ScrolledText(self.record_frame, font=("黑体", 11))
 
         # 按钮方法绑定
         record_start.config(command=lambda: self.record_start(record_label, record_scrolledtext))
@@ -100,7 +98,7 @@ class RecorClicker(mouse_method, keyboard_method):
         play_start = tk_Button(self.play_frame, text="开始/停止[F10]")
         play_save = tk_Button(self.play_frame, text="保存")
         play_open = tk_Button(self.play_frame, text="打开")
-        play_scrolledtext = ScrolledText(self.play_frame)
+        play_scrolledtext = ScrolledText(self.play_frame, font=("黑体", 11))
         play_cycle = Checkbutton(self.play_frame, text="循环", onvalue=True, offvalue=False, variable=self.play_cycle)
 
         # 按钮方法绑定

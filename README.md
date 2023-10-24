@@ -2,13 +2,13 @@
 
 #### 介绍
 
-一个类似于鼠大侠，包含录制回放鼠标键盘动作的工具。
+一个类似于鼠大侠，包含录制和回放鼠标键盘动作的小工具。
 
 #### 安装教程
 
 - 基于python3.7.9 + windows，mac可以自己研究下打包。
 - 打包需要安装pyinstaller、pynput、loguru
-- 在已经安装python前提下进入目录后依次执行以下命令
+- 打包命令在已经安装python前提下依次敲入以下命令
 
 ```powershell
 mkdir test_vent
@@ -40,13 +40,13 @@ http://mirrors.hit.edu.cn/pypi/web/simple/
 
 - 录制界面
 
-![image-20221129195531006](https://sixsixsixpeng.gitee.io/my_pictures/202211291957608.png)
+![image-20221129195531006](https://gitcode.net/qq_40597070/pic_go/raw/master/202211291957608.png)
 
 
 
 - 回放界面
 
-![image-20221129195648628](https://sixsixsixpeng.gitee.io/my_pictures/202211291957889.png)
+![image-20221129195648628](https://gitcode.net/qq_40597070/pic_go/raw/master/202211291957889.png)
 
 
 
@@ -60,34 +60,36 @@ http://mirrors.hit.edu.cn/pypi/web/simple/
 
 4. 脚本所有记录中带6位小数的数字是指在执行这个动作前延时(秒)，跟根据需要自行修改
 
-   以下所有的sleep_time都代表执行动作前休眠的时间(秒)
+   以下所有的sleep_time都代表执行这个动作前休眠的时间(秒)
 
    - keyboard_press(key, sleep_time)执行键盘按键按下动作，key代表按下的按键
    - keyboard_release(key, sleep_time)执行键盘按键释放动作，key代表按下的按键
    - mouse_move(x, y, sleep_time)执行鼠标移动动作，x, y代表移动到的坐标位置，屏幕左上角坐标为(0, 0)
    - mouse_press(mouse_button, sleep_time)执行鼠标按键按下动作，mouse_button代表按下按键，可替换为`Button.left`、`Button.right`、`Button.middle`
    - mouse_release(mouse_button, sleep_time)执行鼠标按键释放动作，mouse_button代表按下按键，可替换同上
-   - mouse_scroll(x, y, sleep_time)执行鼠标滚轮滚动，滚动动作xy只能改为1或-1，如x=0,y=-1代表滚轮向下滚动
+   - mouse_scroll(x, y, sleep_time)执行鼠标滚轮滚动，滚动动作xy只能写1或-1，如x=0,y=-1代表滚轮向下滚动
 
-5. 录制开始前会清空滚动文本框后创建一个新文件，在录制界面修改脚本后请单独保存或在回放界面打开指定文件后修改保存。（自己保存需要注意编码方式为UTF-8）
+5. 录制开始前会清空滚动文本框后创建一个新文件，在录制界面修改脚本的请单独保存，或者在回放界面打开后修改保存。
 
-6. 回放界面脚本执行直接读取滚动文本框的内容可直接在滚动文本框调试
+6. 脚本执行直接读取滚动文本框的内容可直接在滚动文本框调试
 
 7. 鼠标轨迹开关
 
-   - 默认关，只会在进行鼠标点击和释放，以及键盘按下和释放前移动一次。会有鼠标闪烁移动的效果，有需要完整移动动作的需求请打开此开关  
+   - 默认关
 
-   - 勾选开，会记录鼠标所有的移动动作，脚本将会特别长，不利于调试。
-
+   - 勾选开，会记录鼠标所有的移动动作，脚本将会特别长。
+   - 不勾选关，只会在进行鼠标点击和释放，以及键盘按下和释放前移动一次。会有鼠标闪烁的效果
 
 8. 循环开关
 
-   - 默认开，勾选开，会一直循环执行直到点击停止按钮或者按下F10  
-   - 关，只会执行一遍点击动作
+   - 默认开
+
+   - 勾选开，会一直循环执行直到点击停止按钮或者按下F10
+   - 不勾选关，只会执行一遍
 
 9. 回放界面（F10）和录制界面(F12)两个开始按键用的是不一样的快捷键请注意。
 
-10. 打开应用程序时会自动在程序所在目录下创建一个record目录保存录像文件，并在record目录下创建一个log目录保存日志文件，日志文件每日0:00新建。
+10. 打开应用程序时会在当前目录下创建一个record目录保存录像文件，并在recordm目录下创建一个log目录保存日志文件，日志文件每天更新一次。
 
 
 
